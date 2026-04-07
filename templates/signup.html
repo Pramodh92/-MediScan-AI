@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Create Account — MediScan AI</title>
+  <meta name="description" content="Create a free MediScan AI account to start uploading and understanding your medical reports instantly."/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+
+<div class="auth-wrap">
+
+  <!-- ── LEFT PANEL ────────────────────────────────────── -->
+  <div class="auth-left">
+    <a href="/" class="auth-back">← Back</a>
+
+    <!-- Animated blobs -->
+    <div class="hero-blob hero-blob-1"></div>
+    <div class="hero-blob hero-blob-2"></div>
+    <div class="hero-blob hero-blob-3"></div>
+
+    <div class="auth-left-inner">
+      <div class="auth-logo">🩺 MediScan AI</div>
+
+      <h2 class="auth-quote">
+        Join thousands who finally understand their health data.
+      </h2>
+
+      <div class="auth-feats">
+        <div class="auth-feat">
+          <div class="feat-icon">📋</div>
+          <div class="feat-text">Plain-language report summaries</div>
+        </div>
+        <div class="auth-feat">
+          <div class="feat-icon">🚦</div>
+          <div class="feat-text">Instant triage urgency scores</div>
+        </div>
+        <div class="auth-feat">
+          <div class="feat-icon">🔐</div>
+          <div class="feat-text">Auto-deleted after 90 days</div>
+        </div>
+      </div>
+
+      <div class="trust-pills">
+        <span class="trust-pill">🔒 End-to-end private</span>
+        <span class="trust-pill">🤖 AI-powered</span>
+        <span class="trust-pill">⚡ Results in seconds</span>
+      </div>
+    </div>
+
+    <!-- DNA helix decoration -->
+    <div style="position:absolute;bottom:40px;right:-40px;font-size:180px;opacity:0.12;animation:spin 25s linear infinite;pointer-events:none;line-height:1;">🧬</div>
+  </div>
+
+  <!-- ── RIGHT PANEL ───────────────────────────────────── -->
+  <div class="auth-right">
+    <div class="auth-form" style="max-width:400px;">
+
+      <div class="overline">GET STARTED FREE</div>
+      <h1 class="auth-h1">Create your account</h1>
+      <p class="auth-sub">No credit card required. Private by default.</p>
+
+      <!-- Server error banner -->
+      {% if error %}
+      <div class="err-banner show">⚠️ {{ error }}</div>
+      {% endif %}
+      <div class="err-banner" id="signup-error"></div>
+
+      <form id="signup-form" method="POST" action="/signup" novalidate>
+
+        <!-- Full Name -->
+        <div class="form-group">
+          <label for="signup-name" class="form-label">Full name</label>
+          <div class="input-wrap">
+            <span class="icon-l">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </span>
+            <input type="text" id="signup-name" name="full_name" class="form-input"
+                   placeholder="Ravi Kumar" autocomplete="name" required/>
+          </div>
+          <span class="field-err" id="signup-name-err"></span>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+          <label for="signup-email" class="form-label">Email address</label>
+          <div class="input-wrap">
+            <span class="icon-l">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+            </span>
+            <input type="email" id="signup-email" name="email" class="form-input"
+                   placeholder="you@example.com" autocomplete="email" required/>
+            <span class="icon-r" id="email-check-icon" style="display:none;color:var(--green);pointer-events:none;">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </span>
+          </div>
+          <span class="field-err" id="signup-email-err"></span>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label for="signup-password" class="form-label">Password</label>
+          <div class="input-wrap">
+            <span class="icon-l">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0110 0v4"/>
+              </svg>
+            </span>
+            <input type="password" id="signup-password" name="password" class="form-input"
+                   placeholder="Create a strong password" autocomplete="new-password" required/>
+            <button type="button" class="icon-r" id="eye-signup" aria-label="Toggle password visibility">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M1 12S5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <!-- Strength bar -->
+          <div class="strength-wrap">
+            <div class="strength-track">
+              <div class="strength-fill" id="strength-fill"></div>
+            </div>
+            <span class="strength-lbl" id="strength-lbl"></span>
+          </div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="form-group">
+          <label for="signup-confirm" class="form-label">Confirm password</label>
+          <div class="input-wrap">
+            <span class="icon-l">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0110 0v4"/>
+              </svg>
+            </span>
+            <input type="password" id="signup-confirm" name="confirm_password" class="form-input"
+                   placeholder="Re-enter your password" autocomplete="new-password" required/>
+            <button type="button" class="icon-r" id="eye-confirm" aria-label="Toggle confirm password visibility">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M1 12S5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <span class="field-err" id="confirm-err"></span>
+        </div>
+
+        <!-- Terms -->
+        <div class="terms-row">
+          <input type="checkbox" id="signup-terms" name="terms"/>
+          <label for="signup-terms" class="terms-text">
+            I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+          </label>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" id="signup-submit" class="btn btn-pink btn-full" disabled>
+          <span class="btn-text">Create Account</span>
+          <span class="btn-spinner"></span>
+        </button>
+
+      </form>
+
+      <div class="divider">or continue with</div>
+
+      <!-- Google -->
+      <button class="btn-google" type="button">
+        <svg width="18" height="18" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.2l6.8-6.8C35.8 2.2 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13 17.9 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v8.7h12.5C35.9 32 33.2 34.7 30 36.3v5.8h8.6C43.7 37.5 46.1 31.5 46.1 24.6z"/>
+          <path fill="#FBBC05" d="M10.6 28.6A14.4 14.4 0 019.5 24c0-1.6.3-3.2.8-4.6l-7.9-6.1A23.9 23.9 0 000 24c0 3.9.9 7.5 2.6 10.8l8-6.2z"/>
+          <path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-8.6-5.8c-2.1 1.4-4.9 2.3-6.6 2.3-6 0-11.1-4-12.9-9.5l-8 6.2C6.7 42.7 14.7 48 24 48z"/>
+        </svg>
+        Continue with Google
+      </button>
+
+      <p class="auth-foot">Already have an account? <a href="/login">Sign in</a></p>
+
+    </div>
+  </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

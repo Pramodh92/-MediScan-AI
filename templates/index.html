@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MediScan AI — Understand Your Medical Report Instantly</title>
+  <meta name="description" content="Upload any lab report or discharge summary. Get a plain-language summary and urgency triage score in seconds. AI-powered, private, instant."/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+
+<!-- ── NAVBAR ───────────────────────────────────────────── -->
+<nav class="navbar">
+  <a href="/" class="navbar-brand">🩺 MediScan AI</a>
+  <ul class="navbar-nav">
+    <li><a href="#how-it-works">How It Works</a></li>
+    <li><a href="/history">History</a></li>
+    <li><a href="#triage-info">Triage Score</a></li>
+  </ul>
+  <div class="navbar-actions">
+    {% if logged_in %}
+      <div class="avatar-circle">{{ initials }}</div>
+      <a href="/logout" class="logout-link">Logout</a>
+    {% else %}
+      <a href="/login" class="btn btn-outline" style="padding:10px 20px;border-radius:9999px;">Sign In</a>
+      <a href="/signup" class="btn btn-pink" style="padding:10px 20px;border-radius:9999px;">Get Started</a>
+    {% endif %}
+  </div>
+</nav>
+
+<!-- ── HERO ─────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-blob hero-blob-1"></div>
+  <div class="hero-blob hero-blob-2"></div>
+  <div class="hero-blob hero-blob-3"></div>
+  <div class="hero-grid"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      AI-Powered &middot; Instant &middot; Private
+    </div>
+
+    <h1 class="hero-title">
+      Understand Your<br><span>Medical Report</span>
+    </h1>
+
+    <p class="hero-subtitle">
+      Upload any lab report or discharge summary. Get a plain-language summary
+      and urgency score in seconds.
+    </p>
+
+    <!-- Upload Dropzone -->
+    {% if logged_in %}
+    <div class="dropzone-card" id="dropzone">
+      <input type="file" id="file-input" accept=".pdf,.jpg,.jpeg,.png"/>
+
+      <div id="drop-content" style="display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;">
+        <svg class="dropzone-icon" width="56" height="56" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 16 12 12 8 16"/>
+          <line x1="12" y1="12" x2="12" y2="21"/>
+          <path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/>
+        </svg>
+        <p class="dropzone-text">Drop your PDF or image here</p>
+        <p class="dropzone-sub">PDF · JPG · PNG · max 16 MB</p>
+        <button class="btn btn-pink" onclick="document.getElementById('file-input').click();event.stopPropagation();" type="button">
+          Browse Files
+        </button>
+        <p class="dropzone-error" id="dropzone-error"></p>
+      </div>
+
+      <div class="upload-progress" id="upload-progress">
+        <div class="spinner-ring"></div>
+        <p class="progress-msg" id="progress-msg">Preparing your upload…</p>
+      </div>
+    </div>
+    {% else %}
+    <div class="dropzone-card" style="cursor:default;">
+      <svg class="dropzone-icon" width="56" height="56" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="16 16 12 12 8 16"/>
+        <line x1="12" y1="12" x2="12" y2="21"/>
+        <path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/>
+      </svg>
+      <p class="dropzone-text">Ready to analyse your report?</p>
+      <p class="dropzone-sub">Create a free account to get started</p>
+      <a href="/signup" class="btn btn-pink">Create Free Account</a>
+      <p class="dropzone-sub">Already have one? <a href="/login" style="color:rgba(255,255,255,0.8);font-weight:600;">Sign in</a></p>
+    </div>
+    {% endif %}
+
+    <p class="hero-disclaimer">🔒 Your data is never stored beyond 90 days · Not a medical diagnosis</p>
+  </div>
+</section>
+
+<!-- ── STATS ─────────────────────────────────────────────── -->
+<div class="stats-wrap">
+  <div class="stats-card">
+    <div class="stat-item fade-up">
+      <div class="stat-number">4</div>
+      <div class="stat-label">Report Types Supported</div>
+      <div class="stat-desc">CBC, Metabolic, Lipid, Radiology</div>
+    </div>
+    <div class="stat-item fade-up" style="animation-delay:0.1s">
+      <div class="stat-number">50+</div>
+      <div class="stat-label">Lab Values Tracked</div>
+      <div class="stat-desc">With built-in reference ranges</div>
+    </div>
+    <div class="stat-item fade-up" style="animation-delay:0.2s">
+      <div class="stat-number">~13¢</div>
+      <div class="stat-label">Cost Per Report</div>
+      <div class="stat-desc">Serverless AI at scale</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── HOW IT WORKS ──────────────────────────────────────── -->
+<section class="how-section" id="how-it-works">
+  <h2 class="section-title">How It <span>Works</span></h2>
+  <div class="steps-row">
+    <div class="step fade-up">
+      <div class="step-num">1</div>
+      <div class="step-icon">📤</div>
+      <div class="step-title">Upload</div>
+      <div class="step-desc">PDF or scanned image of your medical report</div>
+    </div>
+    <div class="step fade-up" style="animation-delay:0.1s">
+      <div class="step-num">2</div>
+      <div class="step-icon">🔍</div>
+      <div class="step-title">Extract</div>
+      <div class="step-desc">Text pulled via PyMuPDF or OCR preprocessing</div>
+    </div>
+    <div class="step fade-up" style="animation-delay:0.2s">
+      <div class="step-num">3</div>
+      <div class="step-icon">🤖</div>
+      <div class="step-title">Analyse</div>
+      <div class="step-desc">Claude Haiku 4.5 reads all clinical entities</div>
+    </div>
+    <div class="step fade-up" style="animation-delay:0.3s">
+      <div class="step-num">4</div>
+      <div class="step-icon">📬</div>
+      <div class="step-title">Receive</div>
+      <div class="step-desc">Plain-language summary + triage urgency score</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TRIAGE EXPLAINER ──────────────────────────────────── -->
+<section class="triage-section" id="triage-info">
+  <h2 class="section-title">Understanding Your <span>Triage Score</span></h2>
+  <div class="triage-cards">
+    <div class="triage-card tc-green fade-up">
+      <div class="tc-icon">🟢</div>
+      <div class="tc-title">Green</div>
+      <div class="tc-desc">No abnormal values detected. All results appear within normal reference ranges.</div>
+      <div class="tc-example">Example: Routine annual bloodwork with all CBC values within range.</div>
+    </div>
+    <div class="triage-card tc-amber fade-up" style="animation-delay:0.1s">
+      <div class="tc-icon">🟡</div>
+      <div class="tc-title">Amber</div>
+      <div class="tc-desc">Some values need attention. Consider scheduling an appointment within a few days.</div>
+      <div class="tc-example">Example: Haemoglobin slightly below lower limit of normal range.</div>
+    </div>
+    <div class="triage-card tc-red fade-up" style="animation-delay:0.2s">
+      <div class="tc-icon">🔴</div>
+      <div class="tc-title">Red</div>
+      <div class="tc-desc">Critical values found. Please seek immediate medical attention without delay.</div>
+      <div class="tc-example">Example: Troponin elevated beyond 10× upper normal limit.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">🩺 MediScan AI</div>
+      <p class="footer-tagline">Plain-language medical insights powered by AI. Always private, never diagnostic.</p>
+    </div>
+    <ul class="footer-nav">
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="/history">My Reports</a></li>
+      <li><a href="/login">Sign In</a></li>
+      <li><a href="/signup">Create Account</a></li>
+    </ul>
+    <div class="footer-right">
+      <p class="footer-copy">© 2025 MediScan AI<br>Not a substitute for professional medical advice.<br>Reports deleted after 90 days.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

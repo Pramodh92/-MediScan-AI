@@ -1,0 +1,30 @@
+# ── Secrets — NEVER commit these ────────────────────────────────────────────
+.env
+*.env
+
+# ── Lambda packaging ─────────────────────────────────────────────────────────
+lambda_package/
+lambda_package.zip
+
+# ── Python ──────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+venv/
+.venv/
+env/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ── Local data / uploads ─────────────────────────────────────────────────────
+uploads/
+data/reports.json
+data/users.json
+
+# ── Editor / OS ──────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db

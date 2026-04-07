@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Report History — MediScan AI</title>
+  <meta name="description" content="View and manage all your past medical report analyses on MediScan AI."/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+
+<!-- ── NAVBAR ───────────────────────────────────────────── -->
+<nav class="navbar">
+  <a href="/" class="navbar-brand">🩺 MediScan AI</a>
+  <ul class="navbar-nav">
+    <li><a href="/#how-it-works">How It Works</a></li>
+    <li><a href="/history">History</a></li>
+    <li><a href="/#triage-info">Triage Score</a></li>
+  </ul>
+  <div class="navbar-actions navbar-user">
+    <div class="avatar-circle">{{ initials }}</div>
+    <a href="/logout" class="logout-link">Logout</a>
+  </div>
+</nav>
+
+<!-- ── PAGE HERO ─────────────────────────────────────────── -->
+<div class="page-hero">
+  <div class="hero-blob hero-blob-1"></div>
+  <div class="hero-blob hero-blob-2"></div>
+  <div class="hero-grid"></div>
+  <h1>Your Report History</h1>
+  <p>Reports are automatically deleted after 90 days</p>
+  <div class="count-pill">{{ reports|length }} report{{ 's' if reports|length != 1 else '' }} on file</div>
+</div>
+
+<!-- ── REPORTS LIST ──────────────────────────────────────── -->
+<div class="history-body">
+
+  {% if reports %}
+    {% for r in reports %}
+    <div class="report-row">
+
+      <!-- Icon based on extension -->
+      {% set display_name = r.get('filename', r.s3_key.split('/')[-1]) %}
+      {% set ext = display_name.rsplit('.', 1)[-1].lower() %}
+      <div class="report-icon">
+        {% if ext == 'pdf' %}📄
+        {% elif ext in ['jpg', 'jpeg', 'png'] %}🖼️
+        {% else %}📝{% endif %}
+      </div>
+
+      <!-- Info -->
+      <div class="report-info">
+        <div class="report-fname">{{ display_name }}</div>
+        <div class="report-date">{{ (r.created_at or '')[:10] }}</div>
+      </div>
+
+      <!-- Report type -->
+      <span class="rtype-pill">{{ r.report_type.replace('_', ' ').title() }}</span>
+
+      <!-- Triage badge -->
+      <span class="triage-pill {{ r.triage_score }}">
+        {% if r.triage_score == 'green' %}🟢 Green
+        {% elif r.triage_score == 'amber' %}🟡 Amber
+        {% else %}🔴 Red
+        {% endif %}
+      </span>
+
+      <!-- Actions -->
+      <div class="row-actions">
+        <a href="/result/{{ r.id }}" class="btn btn-outline" style="padding:8px 18px;font-size:13px;border-radius:9999px;">View</a>
+        <form action="/delete/{{ r.id }}" method="POST" style="margin:0;">
+          <button type="submit" class="trash-btn confirm-delete" title="Delete report">🗑</button>
+        </form>
+      </div>
+
+    </div>
+    {% endfor %}
+
+  {% else %}
+    <!-- Empty state -->
+    <div class="empty-state">
+      <div class="empty-icon">📂</div>
+      <div class="empty-title">No reports yet</div>
+      <p class="empty-sub">Upload your first medical report to get started.</p>
+      <a href="/" class="btn btn-pink" style="margin-top:8px;">Upload Report</a>
+    </div>
+  {% endif %}
+
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Report Summary — MediScan AI</title>
+  <meta name="description" content="Your AI-generated medical report summary and triage score from MediScan AI."/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+
+<!-- ── NAVBAR ───────────────────────────────────────────── -->
+<nav class="navbar">
+  <a href="/" class="navbar-brand">🩺 MediScan AI</a>
+  <ul class="navbar-nav">
+    <li><a href="/#how-it-works">How It Works</a></li>
+    <li><a href="/history">History</a></li>
+    <li><a href="/#triage-info">Triage Score</a></li>
+  </ul>
+  <div class="navbar-actions navbar-user">
+    <div class="avatar-circle">{{ initials }}</div>
+    <a href="/logout" class="logout-link">Logout</a>
+  </div>
+</nav>
+
+<!-- ── RESULT HERO ───────────────────────────────────────── -->
+<div class="result-hero">
+  <div class="hero-blob hero-blob-1"></div>
+  <div class="hero-blob hero-blob-2"></div>
+  <div class="hero-grid"></div>
+  <div class="result-hero-content">
+    <h1>Your Report Summary</h1>
+    <p class="result-meta">
+      <span id="report-filename" data-filename="{{ report.get('filename', report.s3_key.split('/')[-1]) }}">{{ report.get('filename', report.s3_key.split('/')[-1]) }}</span>
+      &nbsp;·&nbsp; Analysed on {{ (report.created_at or report.get('uploaded_at', ''))[:10] }}
+    </p>
+
+    {% set score = report.triage_score %}
+    <div class="triage-badge-lg {{ score }}" id="triage-score-value" data-score="{{ score }}">
+      {% if score == 'green' %}🟢 Green — No Immediate Action Required
+      {% elif score == 'amber' %}🟡 Amber — Schedule an Appointment
+      {% else %}🔴 Red — Seek Immediate Medical Attention
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- ── MAIN CONTENT ──────────────────────────────────────── -->
+<div class="result-body">
+
+  <!-- Left Column -->
+  <div>
+    <div class="r-card fade-up">
+      <div class="r-card-title">What Your Report Shows</div>
+      <div class="r-summary" id="report-summary-text">{{ report.patient_summary }}</div>
+
+      <div class="r-why-title">Why this score?</div>
+      <p class="r-summary" id="triage-reason-text">{{ report.triage_reason }}</p>
+
+      <div class="disclaimer-box">
+        ⚠️ <span id="disclaimer-text">{{ report.disclaimer }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column -->
+  <div>
+    <div class="r-card fade-up" style="animation-delay:0.1s">
+      <span class="report-type-badge">
+        {{ report.report_type.replace('_', ' ').title() }}
+      </span>
+
+      {% if report.abnormal_findings %}
+        <table class="findings-table">
+          <thead>
+            <tr>
+              <th>Test</th>
+              <th>Your Value</th>
+              <th>Reference Range</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in report.abnormal_findings %}
+            <tr>
+              {% if f is mapping %}
+              <td>{{ f.get('test', '—') }}</td>
+              <td><strong>{{ f.get('value', '—') }}</strong></td>
+              <td>{{ f.get('reference_range', '—') }}</td>
+              <td><span class="st-pill {{ f.get('status', 'high') }}">{{ f.get('status', 'high').title() }}</span></td>
+              {% else %}
+              <td colspan="4">{{ f }}</td>
+              {% endif %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% if report.abnormal_findings[0].note is defined %}
+          <p style="font-size:12px;color:var(--gray);margin-top:10px;">
+            {{ report.abnormal_findings[0].note }}
+          </p>
+        {% endif %}
+      {% else %}
+        <p style="font-size:14px;color:var(--gray);padding:16px 0;">
+          ✅ No abnormal values detected in this report.
+        </p>
+      {% endif %}
+
+      <!-- Entities -->
+      {% set ents = report.entities %}
+      <div class="entities-section">
+        {% if ents.diagnoses %}
+        <div class="ent-group">
+          <div class="ent-group-title">Diagnoses</div>
+          <div class="ent-pills">
+            {% for d in ents.diagnoses %}<span class="ent-pill">{{ d }}</span>{% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        {% if ents.medications %}
+        <div class="ent-group">
+          <div class="ent-group-title">Medications</div>
+          <div class="ent-pills">
+            {% for m in ents.medications %}<span class="ent-pill">{{ m }}</span>{% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        {% if ents.anatomical_refs %}
+        <div class="ent-group">
+          <div class="ent-group-title">Anatomy</div>
+          <div class="ent-pills">
+            {% for a in ents.anatomical_refs %}<span class="ent-pill">{{ a }}</span>{% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        {% if not ents.diagnoses and not ents.medications and not ents.anatomical_refs %}
+          <p class="ent-empty">No named entities extracted from this report.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ACTION BAR ────────────────────────────────────────── -->
+<div class="action-bar">
+  <button class="btn btn-outline" id="download-btn">⬇ Download Summary</button>
+  <a href="/" class="btn btn-pink">Upload Another Report</a>
+  <span class="spacer"></span>
+  <form action="/delete/{{ report.id }}" method="POST"
+        onsubmit="return confirm('Permanently delete this report and its file? This cannot be undone.');">
+    <button type="submit" class="delete-btn">🗑 Delete My Data</button>
+  </form>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

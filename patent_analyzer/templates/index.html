@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="text-center mb-5">
+            <h1 class="display-4 text-primary">
+                <i class="bi bi-file-text-fill"></i> Patent Analyzer
+            </h1>
+            <p class="lead">Advanced Patent Management System</p>
+            <p class="text-muted">Efficiently manage, search, and analyze patent data with our comprehensive database system.</p>
+        </div>
+        
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="card h-100 feature-card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-search display-4 text-primary mb-3"></i>
+                        <h5 class="card-title">Smart Search</h5>
+                        <p class="card-text">Search patents by ID, title, or inventor with lightning-fast results.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 feature-card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-shield-check display-4 text-success mb-3"></i>
+                        <h5 class="card-title">Duplicate Prevention</h5>
+                        <p class="card-text">Automatically check for existing patents before adding new entries.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 feature-card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-person-lock display-4 text-info mb-3"></i>
+                        <h5 class="card-title">Secure Access</h5>
+                        <p class="card-text">User authentication with encrypted passwords and session management.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% if not session.user_id %}
+        <div class="text-center">
+            <h3 class="mb-4">Get Started Today</h3>
+            <div class="d-grid gap-2 d-md-block">
+                <a href="{{ url_for('signup') }}" class="btn btn-primary btn-lg me-md-2">
+                    <i class="bi bi-person-plus"></i> Sign Up
+                </a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">
+                    <i class="bi bi-box-arrow-in-right"></i> Login
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center">
+            <h3 class="mb-4">Welcome back, {{ session.username }}!</h3>
+            <div class="d-grid gap-2 d-md-block">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg me-md-2">
+                    <i class="bi bi-speedometer2"></i> View Dashboard
+                </a>
+                <a href="{{ url_for('add_patent') }}" class="btn btn-success btn-lg">
+                    <i class="bi bi-plus-circle"></i> Add Patent
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
